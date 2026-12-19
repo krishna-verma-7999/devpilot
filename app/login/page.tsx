@@ -1,60 +1,51 @@
-"use client"
+"use client";
+import React from 'react';
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { AlertCircle } from "lucide-react";
 
-import { Suspense, useEffect } from "react"
-import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
-import { CircleAlert } from "lucide-react"
-
-import { GitHubIcon } from "@/components/icons/github-icon"
-import { BrandMark } from "@/components/layout/app-shell"
-import { ModeToggle } from "@/components/providers/modal-toggle"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { buttonVariants } from "@/components/ui/button"
+import { GitHubIcon } from "@/components/icons/github-icon";
+import { BrandMark } from "@/components/layout/app-shell";
+import { ModeToggle } from "@/components/ui/mode-toggle";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
-import { getGithubLoginUrl } from "@/lib/api"
-import { cn } from "@/lib/utils"
+} from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
+import { getGithubLoginUrl } from '@/lib/api';
+import { useCurrentUser } from '@/hooks/use-auth';
 
-function LoginLoading() {
-  return (
-    <div className="flex min-h-svh items-center justify-center">
-      <Spinner className="size-8" />
-    </div>
-  )
+function LoginLoading(){
+    return (
+        <div className="flex min-h-svh items-center justify-center">
+                <Spinner className="size-8"/>
+        </div>
+    )
 }
 
 const LoginContent = () => {
-  const params = useSearchParams()
-  const router = useRouter()
-  const error = params.get("error")
-  const next = params.get("next") || "/dashboard"
-  // const { data: user, isLoading } = useCurrentUser();
+     const params = useSearchParams();
+  const router = useRouter();
+  const error = params.get("error");
+  const next = params.get("next") || "/dashboard";
+  const { data: user, isLoading } = useCurrentUser();
 
-  // Temporary values until useCurrentUser exists
-  const user = null
-  const isLoading = false
-
-  // Already logged in: leave the login page
   useEffect(() => {
-    if (!user) return
-    // "next" comes from the URL, so only follow it inside our own site
-    const target = new URL(next, window.location.origin)
-    const isOurSite = target.origin === window.location.origin
-    router.replace(isOurSite ? next : "/dashboard")
-  }, [user, next, router])
+    if (!isLoading && user) {
+      router.replace(next.startsWith("/") ? next : "/dashboard");
+    }
+  }, [user, isLoading, next, router]);
 
-  if (isLoading || user) {
-    return <LoginLoading />
-  }
 
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden bg-background">
+   <div className="relative flex min-h-svh flex-col overflow-hidden bg-background">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,oklch(from_var(--primary)_l_c_h/0.1),transparent_55%)]" />
 
       <header className="relative z-10 flex h-14 items-center justify-between px-4">
@@ -81,7 +72,7 @@ const LoginContent = () => {
           <CardContent className="space-y-4">
             {error && (
               <Alert variant="destructive">
-                <CircleAlert />
+                <AlertCircle />
                 <AlertTitle>Sign-in failed</AlertTitle>
                 <AlertDescription>Please try again.</AlertDescription>
               </Alert>
@@ -104,12 +95,10 @@ const LoginContent = () => {
   )
 }
 
-const LoginPage = () => {
+export default function LoginPage() {
   return (
     <Suspense fallback={<LoginLoading />}>
       <LoginContent />
     </Suspense>
-  )
+  );
 }
-
-export default LoginPage
