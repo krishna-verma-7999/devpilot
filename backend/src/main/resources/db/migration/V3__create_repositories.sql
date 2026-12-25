@@ -1,0 +1,22 @@
+CREATE TABLE repositories (
+    id              UUID         PRIMARY KEY,
+    user_id         UUID         NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    github_repo_id  BIGINT       NOT NULL,
+    owner           VARCHAR(100) NOT NULL,
+    name            VARCHAR(200) NOT NULL,
+    full_name       VARCHAR(300) NOT NULL,
+    is_private      BOOLEAN      NOT NULL,
+    default_branch  VARCHAR(100) NOT NULL,
+    language        VARCHAR(100),
+    html_url        VARCHAR(500),
+    description     TEXT,
+    index_status    VARCHAR(20)  NOT NULL,
+    indexed_at      TIMESTAMPTZ,
+    chunk_count     INTEGER      NOT NULL,
+    files_total     INTEGER      NOT NULL,
+    files_processed INTEGER      NOT NULL,
+    error_message   TEXT,
+    created_at      TIMESTAMPTZ  NOT NULL,
+    updated_at      TIMESTAMPTZ  NOT NULL,
+    UNIQUE (user_id, github_repo_id)
+);
