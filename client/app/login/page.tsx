@@ -30,6 +30,12 @@ function LoginLoading(){
     )
 }
 
+// "/dashboard" is a path on this site. "//evil.com" and "/\\evil.com" look like paths,
+// but browsers treat them as links to another website.
+function isSafeNextPath(path: string) {
+  return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\");
+}
+
 const LoginContent = () => {
      const params = useSearchParams();
   const router = useRouter();
@@ -39,7 +45,7 @@ const LoginContent = () => {
 
   useEffect(() => {
     if (!isLoading && user) {
-      router.replace(next.startsWith("/") ? next : "/dashboard");
+      router.replace(isSafeNextPath(next) ? next : "/dashboard");
     }
   }, [user, isLoading, next, router]);
 

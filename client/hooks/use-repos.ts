@@ -74,7 +74,7 @@ export function useStartIndexing() {
       toast.add({
         title: "Indexing started",
         description: `Indexing ${repo.fullName}…`,
-        type: "loading",
+        type: "info",
       });
     },
     onError: (error: Error) => {
